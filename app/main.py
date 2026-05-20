@@ -87,7 +87,7 @@ def execute_tool(tool_call):
         command = arguments["command"]
         result = subprocess.run(
             command,
-            shel=True,
+            shell=True,
             text=True,
             capture_output=True
         )
