@@ -46,7 +46,24 @@ TOOLS = [
             }
             }
         }
-    }  
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+            "type": "object",
+            "required": ["command"],
+            "properties": {
+                "command": {
+                "type": "string",
+                "description": "The command to execute"
+                }
+            }
+        }
+    }
+    }
 ]
 
 def execute_tool(tool_call):
@@ -64,6 +81,19 @@ def execute_tool(tool_call):
         with open(file_path, "w") as f:
             f.write(content)
         return f"Succesfully wrote to {file_path}"
+    
+    if tool_name == "Bash":
+        command = arguments["command"]
+        result = subprocess.run(
+            command,
+            shel=True,
+            text=True,
+            capture_output=True
+        )
+        output = result.stdout
+        if result.stderr:
+            output += result.stderr
+        return output if output else "Command executed successfully"
 
     raise RuntimeError(f"Unknown tool: {tool_name}")
 
