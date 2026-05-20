@@ -2,6 +2,7 @@ import argparse
 import os
 import json
 import sys
+import subprocess
 
 from openai import OpenAI
 
