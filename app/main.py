@@ -1,5 +1,6 @@
 import argparse
 import os
+import json
 import sys
 
 from openai import OpenAI
@@ -21,7 +22,7 @@ def main():
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
-            tools=[                                        # <-- esto agregas
+        tools=[                                       
             {
                 "type": "function",
                 "function": {
@@ -42,14 +43,33 @@ def main():
         ],
     )
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    message = chat.choices[0].message
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    # ¿El modelo quiere usar un tool?
+    if message.tool_calls:
+        # Paso 1: agarrar el primer tool call
+        tool_call = message.tool_calls[0]
+
+        # Paso 2: leer el nombre del tool
+        tool_name = tool_call.function.name  # "Read"
+
+        # Paso 3: parsear los argumentos (vienen como string JSON)
+        arguments = json.loads(tool_call.function.arguments)
+        # arguments = {"file_path": "/path/to/apple.py"}
+
+        # Paso 4: ejecutar el tool
+        if tool_name == "Read":
+            file_path = arguments["file_path"]
+            with open(file_path, "r") as f:
+                contents = f.read()
+
+            # Paso 5: imprimir el resultado
+            print(contents, end="")
+
+    else:
+        # Respuesta normal de texto
+        print(message.content)
 
 
 if __name__ == "__main__":
